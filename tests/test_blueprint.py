@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 gurrier <https://github.com/gurrier>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Tests for the "blood type in demand" automation blueprint."""
 
 from __future__ import annotations

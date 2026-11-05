@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 gurrier <https://github.com/gurrier>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Tests for parsing Lifeblood's supply levels page."""
 
 from __future__ import annotations

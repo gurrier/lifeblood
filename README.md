@@ -141,3 +141,7 @@ python -m pytest
 ```
 
 `python scripts/check_live_site.py` runs the parser against Lifeblood's live site for every region and fails if anything doesn't parse cleanly. GitHub runs it every morning after Lifeblood's update.
+
+## Licence
+
+GPL-3.0-only. Copyright 2026 [gurrier](https://github.com/gurrier). The full text is in [LICENSE](LICENSE).

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 gurrier <https://github.com/gurrier>
+# SPDX-License-Identifier: GPL-3.0-only
+
 name: Live site check
 
 # Lifeblood has no API: the integration reads its public web page. This runs

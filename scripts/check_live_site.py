@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 gurrier <https://github.com/gurrier>
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Check the integration still understands Lifeblood's live page, every region.
 
 Run daily by .github/workflows/live-check.yaml, so a page change shows up as
