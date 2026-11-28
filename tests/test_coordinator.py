@@ -36,21 +36,21 @@ def _sydney(*args: int) -> datetime.datetime:
 @pytest.mark.parametrize(
     ("now", "expected"),
     [
-        # Just before publication: wait for the 6:30 check.
-        (_sydney(2026, 10, 14, 5, 59), datetime.timedelta(minutes=31)),
+        # Early morning: wait for the 9:00 check.
+        (_sydney(2026, 10, 14, 5, 59), datetime.timedelta(hours=3, minutes=1)),
         # After the morning check: next is the evening one.
-        (_sydney(2026, 10, 14, 6, 30), datetime.timedelta(hours=12)),
+        (_sydney(2026, 10, 14, 9, 0), datetime.timedelta(hours=9, minutes=30)),
         # HA can fire a refresh a little early: that still counts as the
-        # 6:30 check, so the next one is 18:30 - not 6:30 again in 0.5s.
-        (_sydney(2026, 10, 14, 6, 29, 59, 500000), datetime.timedelta(hours=12, seconds=0.5)),
+        # 9:00 check, so the next one is 18:30 - not 9:00 again in 0.5s.
+        (_sydney(2026, 10, 14, 8, 59, 59, 500000), datetime.timedelta(hours=9, minutes=30, seconds=0.5)),
         (_sydney(2026, 10, 14, 12, 0), datetime.timedelta(hours=6, minutes=30)),
         # After the evening check: tomorrow morning.
-        (_sydney(2026, 10, 14, 20, 0), datetime.timedelta(hours=10, minutes=30)),
-        # Daylight saving starts 2am 4 Oct 2026: 7pm AEST to 6:30am AEDT is
-        # 11.5 hours on the clock but 10.5 hours of real time.
-        (_sydney(2026, 10, 3, 19, 0), datetime.timedelta(hours=10, minutes=30)),
-        # And ends 3am 4 Apr 2027: 12.5 hours of real time.
-        (_sydney(2027, 4, 3, 19, 0), datetime.timedelta(hours=12, minutes=30)),
+        (_sydney(2026, 10, 14, 20, 0), datetime.timedelta(hours=13)),
+        # Daylight saving starts 2am 4 Oct 2026: 7pm AEST to 9:00am AEDT is
+        # 14 hours on the clock but 13 hours of real time.
+        (_sydney(2026, 10, 3, 19, 0), datetime.timedelta(hours=13)),
+        # And ends 3am 4 Apr 2027: 15 hours of real time.
+        (_sydney(2027, 4, 3, 19, 0), datetime.timedelta(hours=15)),
     ],
 )
 def test_time_until_next_check(now: datetime.datetime, expected: datetime.timedelta) -> None:
@@ -86,7 +86,7 @@ def test_time_until_next_check_from_other_timezone() -> None:
     """A Perth (or UTC) clock still gets Sydney check times."""
     perth = datetime.datetime(2026, 10, 14, 3, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
     # 3:00am AWST = 6:00am AEDT.
-    assert time_until_next_check(perth) == datetime.timedelta(minutes=30)
+    assert time_until_next_check(perth) == datetime.timedelta(hours=3)
 
 
 async def test_schedule_after_success_and_failure(
@@ -130,13 +130,13 @@ async def test_schedule_after_success_and_failure(
     await coordinator.async_refresh()
     assert coordinator.last_update_success
     assert coordinator.consecutive_failures == 0
-    assert coordinator.update_interval == datetime.timedelta(hours=12)
+    assert coordinator.update_interval == datetime.timedelta(hours=14, minutes=30)
 
 
 async def test_fetches_at_check_times(
     hass: HomeAssistant, mock_lifeblood, freezer: FrozenDateTimeFactory
 ) -> None:
-    """The fetch really happens at 6:30pm and 6:30am, and not in between."""
+    """The fetch really happens at 6:30pm and 9:00am, and not in between."""
     freezer.move_to(_sydney(2026, 10, 14, 12, 0))
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -158,12 +158,12 @@ async def test_fetches_at_check_times(
     await hass.async_block_till_done()
     assert mock_lifeblood.call_count == 2
 
-    freezer.move_to(_sydney(2026, 10, 15, 6, 29))
+    freezer.move_to(_sydney(2026, 10, 15, 8, 59))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert mock_lifeblood.call_count == 2
 
-    freezer.move_to(_sydney(2026, 10, 15, 6, 30, 1))
+    freezer.move_to(_sydney(2026, 10, 15, 9, 0, 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert mock_lifeblood.call_count == 3
